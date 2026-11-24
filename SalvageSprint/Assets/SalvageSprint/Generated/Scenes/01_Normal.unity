@@ -1497,7 +1497,7 @@ MonoBehaviour:
   m_OverrideVoxelSize: 0
   m_VoxelSize: 0.16666667
   m_MinRegionArea: 2
-  m_NavMeshData: {fileID: 23800000, guid: bf292821f3b24b14f8af3b32ba287bab, type: 2}
+  m_NavMeshData: {fileID: 23800000, guid: a08829bca6b3d56498c101ad370338a1, type: 2}
   m_BuildHeightMesh: 0
 --- !u!4 &609055960
 Transform:
@@ -3320,7 +3320,7 @@ NavMeshAgent:
   m_GameObject: {fileID: 1551871854}
   m_Enabled: 1
   m_AgentTypeID: 0
-  m_Radius: 0.45
+  m_Radius: 1
   m_Speed: 3.4
   m_Acceleration: 10
   avoidancePriority: 50
