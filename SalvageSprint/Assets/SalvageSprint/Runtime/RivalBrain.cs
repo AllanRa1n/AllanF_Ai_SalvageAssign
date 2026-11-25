@@ -38,6 +38,7 @@ namespace SalvageSprint
 
         private void Update()
         {
+            //Debug.Log(DecisionPolicy.Choose(CurrentFacts).Task);
             if (!match.IsRunning) { navigator.Cancel(); return; }
             TravelStatus travel = navigator.Poll();
             if (Time.time < nextDecision) return;

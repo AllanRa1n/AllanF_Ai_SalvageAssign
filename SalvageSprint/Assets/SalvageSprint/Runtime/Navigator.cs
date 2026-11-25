@@ -72,6 +72,7 @@ namespace SalvageSprint
             if ((Status == TravelStatus.Moving || Status == TravelStatus.Pending) && Time.time - lastProgressTime > 5)
             {
                 Status = TravelStatus.Failed;
+                Debug.Log("YO");
             }
 
             if (Status == TravelStatus.Failed && agent.isOnNavMesh)
