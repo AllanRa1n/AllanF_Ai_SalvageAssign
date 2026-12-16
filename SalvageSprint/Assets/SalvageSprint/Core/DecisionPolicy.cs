@@ -1,30 +1,45 @@
 namespace SalvageSprint.Core
 {
-    // Week 1 assignment starter. Work through README stages in this same project.
-    // STAGE 2: distinguish visible candidates from unknown hidden objects.
-    // STAGE 3: retain a usable remembered target. STAGE 4: use failed-route feedback.
-    // Delivery is supplied so the unmodified game has a complete scoring loop.
+    // Week 1 reference: acquire known targets, retain useful work,
+    // and respond to the navigation-failure flag supplied by the brain.
     public static class DecisionPolicy
     {
-        public const string Label = "Part 1 starter: nearest candidate";
+        public const string Label = "Part 1 reference: known, committed, recoverable";
+
+        private static bool IsEligible(Candidate candidate)
+        {
+            return candidate.Available
+                && (candidate.Visible || candidate.Remembered)
+                && !candidate.Blocked;
+        }
 
         public static AgentFacts Infer(Observation observation)
         {
+            
             if (observation.Carrying)
                 return new AgentFacts(true, -1, false);
 
+            foreach (Candidate candidate in observation.Candidates)
+            {
+                if (candidate.Id == observation.CurrentTargetId
+                    && IsEligible(candidate))
+                {
+                    return new AgentFacts(false, candidate.Id, true);
+                }
+            }
+
+           
             int nearest = -1;
             float distance = float.PositiveInfinity;
             foreach (Candidate candidate in observation.Candidates)
             {
-                // Deliberately naive: ignores Visible, Remembered and Blocked.
-                if (!(candidate.Visible || candidate.Remembered))
+                if (candidate.Available && (candidate.Visible || candidate.Remembered) && !candidate.Blocked && candidate.DistanceSquared < distance)
                 {
-                    continue;
+                    nearest = candidate.Id;
+                    distance = candidate.DistanceSquared;
                 }
-                if (candidate.Available && candidate.DistanceSquared < distance)
-                { nearest = candidate.Id; distance = candidate.DistanceSquared; }
             }
+
             return new AgentFacts(false, nearest, false);
         }
 
@@ -34,9 +49,16 @@ namespace SalvageSprint.Core
         {
             if (facts.NeedsDelivery)
                 return new Decision(TaskKind.Deliver, -1, "Cargo held: return to depot");
-            return facts.HasUsableTarget
-                ? new Decision(TaskKind.Collect, facts.SelectedTargetId, "Nearest candidate; reselected each tick")
-                : new Decision(TaskKind.Explore, -1, "No candidate: visit the next survey point");
+
+            if (!facts.HasUsableTarget)
+                return new Decision(TaskKind.Explore, -1,
+                    "No eligible known pickup: visit the next survey point");
+
+            string reason = facts.RetainedTarget
+                ? "Retain current eligible target"
+                : "Nearest eligible known pickup";
+
+            return new Decision(TaskKind.Collect, facts.SelectedTargetId, reason);
         }
     }
 }
