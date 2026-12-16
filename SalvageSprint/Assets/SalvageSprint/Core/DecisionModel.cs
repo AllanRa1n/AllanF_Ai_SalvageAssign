@@ -65,9 +65,17 @@ namespace SalvageSprint.Core
         {
             if (!onMesh) return TravelStatus.Failed;
             if (pending) return TravelStatus.Pending;
-            if (!completePath || float.IsNaN(remainingDistance) || float.IsInfinity(remainingDistance))
+            if (!completePath || float.IsNaN(remainingDistance) || remainingDistance < 0)
+            {
                 return TravelStatus.Failed;
-            if (remainingDistance <= stoppingDistance) return TravelStatus.Arrived;
+            }
+
+            if (float.IsPositiveInfinity(remainingDistance))    
+                return hasPath ? TravelStatus.Moving : TravelStatus.Failed;
+
+            if (remainingDistance <= stoppingDistance)
+                return TravelStatus.Arrived;
+            
             return hasPath ? TravelStatus.Moving : TravelStatus.Failed;
         }
     }
